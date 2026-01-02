@@ -1,0 +1,30 @@
+# Viewer Role - Sadece okuma
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: viewer-role
+rules:
+- apiGroups: ["", "apps"]
+  resources: ["pods", "deployments", "services", "namespaces"]
+  verbs: ["get", "list", "watch"]
+---
+# Viewer kullanıcısı
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: viewer-user
+  namespace: default
+---
+# Viewer yetkisini bağla
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: viewer-binding
+subjects:
+- kind: ServiceAccount
+  name: viewer-user
+  namespace: default
+roleRef:
+  kind: ClusterRole
+  name: viewer-role
+  apiGroup: rbac.authorization.k8s.io
